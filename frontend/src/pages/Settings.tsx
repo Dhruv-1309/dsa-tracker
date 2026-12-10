@@ -22,7 +22,7 @@ import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined
 import LogoutIcon from '@mui/icons-material/Logout';
 import { useAuth } from '../context/AuthContext';
 import { useApiClient } from '../api/useApiClient';
-import { API_BASE_URL } from '../api/config';
+import { API_BASE_URL, fetchWithTimeout } from '../api/config';
 import { extractApiErrorMessage, getFriendlyErrorMessage } from '../utils/errorUtils';
 
 export default function Settings() {
@@ -130,7 +130,7 @@ export default function Settings() {
     setPasswordLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/users/me/password`, {
+      const res = await fetchWithTimeout(`${API_BASE_URL}/api/v1/users/me/password`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

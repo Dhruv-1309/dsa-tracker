@@ -21,5 +21,6 @@ public interface TopicRepository extends JpaRepository<Topic, UUID> {
     
     Optional<Topic> findByName(String name);
     List<Topic> findByUserId(UUID userId);
+    long countByIsSystemTrue();
     void deleteByUserId(UUID userId);
 }

@@ -20,11 +20,13 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:${DATABASE_PASSWORD:${DB_PASSWORD:}}}
     driver-class-name: org.postgresql.Driver
     hikari:
-      maximum-pool-size: ${DB_POOL_MAX:10}
-      minimum-idle: 2
+      maximum-pool-size: ${DB_POOL_MAX:5}
+      minimum-idle: ${DB_POOL_MIN_IDLE:1}
       idle-timeout: 300000
+      keepalive-time: 300000
       max-lifetime: 1800000
       connection-timeout: ${DB_POOL_TIMEOUT:30000}
+      initialization-fail-timeout: ${DB_INIT_FAIL_TIMEOUT:60000}
       data-source-properties:
         prepareThreshold: 0
         preferQueryMode: simple

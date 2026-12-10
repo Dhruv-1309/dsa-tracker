@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
-import { API_BASE_URL } from '../api/config';
+import { API_BASE_URL, fetchWithTimeout } from '../api/config';
 import type { UserProfile } from '../types/user';
 
 interface AuthContextType {
@@ -108,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const fetchUserProfile = useCallback(async (authToken: string): Promise<UserProfile | null> => {
         try {
-            const res = await fetch(`${API_BASE_URL}/api/users/me`, {
+            const res = await fetchWithTimeout(`${API_BASE_URL}/api/users/me`, {
                 headers: {
                     'Authorization': `Bearer ${authToken}`
                 }

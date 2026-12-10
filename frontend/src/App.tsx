@@ -30,7 +30,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 1,
+      retry: (failureCount, error) => !(error instanceof DOMException && error.name === 'AbortError') && failureCount < 1,
       refetchOnWindowFocus: false,
       staleTime: 1000 * 60 * 5, // 5 minutes fresh cache
       gcTime: 1000 * 60 * 15,    // Keep unused data in memory for 15 minutes

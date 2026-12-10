@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link as RouterLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
@@ -26,7 +26,7 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import InsightsIcon from '@mui/icons-material/Insights';
 import { TextEffect } from '../components/motion/TextEffect';
 import GoogleSignInButton from '../components/GoogleSignInButton';
-import { API_BASE_URL } from '../api/config';
+import { API_BASE_URL, fetchWithTimeout } from '../api/config';
 import { extractApiErrorMessage, getFriendlyErrorMessage } from '../utils/errorUtils';
 
 export default function Register() {
@@ -34,13 +34,21 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [slowWakeup, setSlowWakeup] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const { setToken } = useAuth();
 
+  useEffect(() => {
+    if (!loading) return;
+    const timer = setTimeout(() => setSlowWakeup(true), 4000);
+    return () => clearTimeout(timer);
+  }, [loading]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setSlowWakeup(false);
     
     if (password.length < 6) {
       setError('Password should be at least 6 characters long.');
@@ -50,7 +58,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const res = await fetch(`${API_BASE_URL}/api/auth/register`, {
+      const res = await fetchWithTimeout(`${API_BASE_URL}/api/auth/register`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),
@@ -66,6 +74,7 @@ export default function Register() {
       setError(getFriendlyErrorMessage(err, 'Unable to connect to the server. Please check your internet connection.'));
     } finally {
       setLoading(false);
+      setSlowWakeup(false);
     }
   };
 
@@ -317,6 +326,11 @@ export default function Register() {
               >
                 {loading ? <CircularProgress size={24} color="inherit" /> : 'Get Started Free'}
               </Button>
+              {loading && slowWakeup && (
+                <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'center', display: 'block' }}>
+                  Waking up the backend server — this can take up to a minute if it was idle.
+                </Typography>
+              )}
             </Stack>
 
             <Divider sx={{ my: 3, borderColor: '#E2E8F0' }}>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Button, CircularProgress, Box, Typography } from '@mui/material';
-import { API_BASE_URL, GOOGLE_CLIENT_ID } from '../api/config';
+import { API_BASE_URL, GOOGLE_CLIENT_ID, fetchWithTimeout } from '../api/config';
 import { extractApiErrorMessage, getFriendlyErrorMessage } from '../utils/errorUtils';
 
 // TypeScript declarations for Google Identity Services OAuth2
@@ -102,7 +102,7 @@ export default function GoogleSignInButton({
       }
 
       try {
-        const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
+        const res = await fetchWithTimeout(`${API_BASE_URL}/api/auth/google`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ accessToken: tokenResponse.access_token }),

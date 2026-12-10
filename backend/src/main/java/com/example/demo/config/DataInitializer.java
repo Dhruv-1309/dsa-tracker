@@ -50,9 +50,7 @@ public class DataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        long systemTopicCount = topicRepository.findAll().stream()
-                .filter(Topic::isSystem)
-                .count();
+        long systemTopicCount = topicRepository.countByIsSystemTrue();
 
         if (systemTopicCount == 0) {
             log.info("Seeding {} system topics...", SYSTEM_TOPICS.size());

@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useApiClient } from '../api/useApiClient';
@@ -47,8 +48,15 @@ export default function Dashboard() {
       if (!res.ok) throw new Error('Failed to fetch dashboard');
       return res.json();
     },
-    retry: 1,
+    retry: (failureCount, error) => !(error instanceof DOMException && error.name === 'AbortError') && failureCount < 1,
   });
+
+  const [slowWakeup, setSlowWakeup] = useState(false);
+  useEffect(() => {
+    if (!isLoading) return;
+    const timer = setTimeout(() => setSlowWakeup(true), 4000);
+    return () => clearTimeout(timer);
+  }, [isLoading]);
 
   const { data: overdue = [] } = useQuery<Problem[]>({
     queryKey: ['revisitQueue', 'overdue'],
@@ -163,10 +171,12 @@ export default function Dashboard() {
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 12 }}>
           <CircularProgress size={40} sx={{ color: '#4F3FF0', mb: 2 }} />
           <Typography variant="body2" color="text.secondary">
-            Gathering your practice analytics...
+            {isLoading && slowWakeup ? 'Waking up the backend server...' : 'Gathering your practice analytics...'}
           </Typography>
-          <Typography variant="caption" color="text.secondary" sx={{ mt: 1, opacity: 0.6 }}>
-            Loading your latest stats and activity
+          <Typography variant="caption" color="text.secondary" sx={{ mt: 1, opacity: 0.7, textAlign: 'center', maxWidth: 380 }}>
+            {isLoading && slowWakeup
+              ? 'This can take up to a minute if the server was idle on free hosting.'
+              : 'Loading your latest stats and activity'}
           </Typography>
         </Box>
       ) : (
